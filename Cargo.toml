@@ -1,0 +1,20 @@
+[package]
+name = "vita2d-rs"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+vita2d-sys = { version = "0.1.0", path = "../vita2d-sys" }
+
+[features]
+bindgen = ["vita2d-sys/bindgen"]
+
+[package.metadata.vita]
+title_id = "VITA2D000" # 9-char title ID, replace with your own in prod.
+
+[[example]]
+name = "hello_vita2d"
+path = "examples/hello_vita2d.rs"
+
+[dev-dependencies]
+vita-dbgscreen = "0.1.2"
