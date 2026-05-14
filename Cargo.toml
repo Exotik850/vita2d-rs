@@ -4,10 +4,12 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+glam = { version = "0.32", optional = true }
 vita2d-sys = { version = "0.1.0", path = "../vita2d-sys" }
 
 [features]
 bindgen = ["vita2d-sys/bindgen"]
+glam = ["dep:glam"]
 
 [package.metadata.vita]
 title_id = "VITA2D000" # 9-char title ID, replace with your own in prod.

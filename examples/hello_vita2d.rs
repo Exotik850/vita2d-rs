@@ -25,50 +25,12 @@ fn main() {
     // Enable V-Sync to avoid screen tearing.
     vita.set_vsync(true);
     println!("vita2d initialised successfully");
-
-    // ------------------------------------------------------------------
-    // 2. Load textures
-    // ------------------------------------------------------------------
-    // Textures are loaded from disk into GPU memory.  They are freed
-    // automatically when they go out of scope (Drop calls vita2d_free_texture).
-    let logo = Texture::load_png("app0:/assets/logo.png").ok();
-    let tiles = Texture::load_jpeg("app0:/assets/tiles.jpg").ok();
-
-    // Create an empty render-target texture for off-screen drawing.
-    let rt = Texture::empty_render_target(960, 544, TextureFormat::U8U8U8U8Rgba).ok();
-
-    // ------------------------------------------------------------------
-    // 3. Load a system font
-    // ------------------------------------------------------------------
     let pgf_font = Pgf::load_default().ok();
-
-    // ------------------------------------------------------------------
-    // 4. Main loop
-    // ------------------------------------------------------------------
-    let mut angle: f32 = 0.0;
 
     loop {
         // Must call common_dialog_update every frame if you use system dialogs.
         vita.common_dialog_update();
 
-        // --- 4a. Render-to-texture pass (optional) ---------------------------
-        if let (Some(rt), Some(tiles)) = (&rt, &tiles) {
-            let draw = vita.start_drawing_advanced(rt, 0);
-            draw.set_clear_color(Color::rgba(0, 0, 0, 255));
-            draw.clear_screen();
-
-            // Draw the tiles texture filling the whole render target.
-            draw.set_blend_mode_add(false);
-            tiles.draw_scale(
-                0.0,
-                0.0,
-                rt.width() as f32 / tiles.width() as f32,
-                rt.height() as f32 / tiles.height() as f32,
-            );
-            // draw goes out of scope → vita2d_end_drawing() called
-        }
-
-        // --- 4b. Main screen pass -------------------------------------------
         {
             let draw = vita.start_drawing();
 
@@ -90,55 +52,15 @@ fn main() {
             // Line.
             draw.draw_line(20.0, 140.0, 300.0, 140.0, Color::GREEN);
 
-            // --- Texture drawing ---
-
-            // Simple draw at position.
-            if let Some(ref logo) = logo {
-                logo.draw(400.0, 20.0);
-            }
-
-            // Tinted draw — multiplies the texture color with the given color.
-            if let Some(ref logo) = logo {
-                logo.draw_tint(400.0, 100.0, Color::rgba(255, 128, 128, 255));
-            }
-
-            // Rotated draw.
-            if let Some(ref logo) = logo {
-                angle += 0.01;
-                logo.draw_rotate_hotspot(
-                    580.0,
-                    100.0,
-                    angle,
-                    logo.width() as f32 / 2.0,
-                    logo.height() as f32 / 2.0,
-                );
-            }
-
-            // Scaled draw.
-            if let Some(ref logo) = logo {
-                logo.draw_scale(400.0, 170.0, 0.5, 0.5);
-            }
-
-            // Sub-region draw — only render the top-left 64×64 pixels.
-            if let Some(ref logo) = logo {
-                logo.draw_part(400.0, 250.0, 0.0, 0.0, 64.0, 64.0);
-            }
-
             // --- Clipping ---
 
-            // Enable clip rectangle — everything outside this rect is discarded.
-            draw.enable_clipping();
-            draw.set_clip_rectangle(650, 20, 850, 120);
+            draw.clipped(|draw| {
+                // Enable clip rectangle — everything outside this rect is discarded.
+                draw.set_clip_rectangle(650, 20, 850, 120);
 
-            // This rectangle will be clipped.
-            draw.draw_rectangle(640.0, 10.0, 220.0, 120.0, Color::rgba(255, 255, 0, 128));
-
-            // Draw logo inside the clipped region.
-            if let Some(ref logo) = logo {
-                logo.draw(660.0, 30.0);
-            }
-
-            draw.disable_clipping();
+                // This rectangle will be clipped.
+                draw.draw_rectangle(640.0, 10.0, 220.0, 120.0, Color::rgba(255, 255, 0, 128));
+            });
 
             // --- Additive blending ---
 

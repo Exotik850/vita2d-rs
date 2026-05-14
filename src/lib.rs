@@ -48,9 +48,7 @@ pub use font::Font;
 pub use pgf::Pgf;
 pub use pvf::Pvf;
 
-use crate::enums::{
-    MemBlockType, MultisampleMode, PrimitiveType, RegionClipMode,
-};
+use crate::enums::{MemBlockType, MultisampleMode, PrimitiveType, RegionClipMode};
 use crate::error::Vita2dError;
 use crate::texture::Texture;
 
@@ -92,7 +90,7 @@ impl Vita2d {
     pub fn init() -> Self {
         unsafe { vita2d_sys::vita2d_init() };
         Vita2d {
-_not_send: PhantomData,
+            _not_send: PhantomData,
         }
     }
 
@@ -100,17 +98,17 @@ _not_send: PhantomData,
     pub fn init_advanced(pool_size: u32) -> Self {
         unsafe { vita2d_sys::vita2d_init_advanced(pool_size) };
         Vita2d {
-_not_send: PhantomData,
+            _not_send: PhantomData,
         }
     }
 
     /// Initialise with a custom pool size and MSAA mode.
     pub fn init_advanced_msaa(pool_size: u32, msaa: MultisampleMode) -> Self {
-                    unsafe { vita2d_sys::vita2d_init_advanced_with_msaa(pool_size, msaa.to_raw()) };
+        unsafe { vita2d_sys::vita2d_init_advanced_with_msaa(pool_size, msaa.to_raw()) };
         Vita2d {
             _not_send: PhantomData,
         }
-            }
+    }
 
     /// Enable or disable V-Sync (vertical blank synchronisation).
     pub fn set_vsync(&self, vsync: bool) {
@@ -145,26 +143,18 @@ _not_send: PhantomData,
     /// drop of the returned guard.
     pub fn start_drawing(&self) -> Drawing<'_> {
         unsafe { vita2d_sys::vita2d_start_drawing() };
-        Drawing {
-            _ctx: PhantomData,
-        }
+        Drawing { _ctx: PhantomData }
     }
 
     /// Begin drawing to a render-target texture.
     ///
     /// `flags` is a raw `unsigned int` passed directly to
     /// `vita2d_start_drawing_advanced`.
-    pub fn start_drawing_advanced<'a>(
-        &'a self,
-        target: &'a Texture,
-        flags: u32,
-    ) -> Drawing<'a> {
+    pub fn start_drawing_advanced<'a>(&'a self, target: &'a Texture, flags: u32) -> Drawing<'a> {
         unsafe {
             vita2d_sys::vita2d_start_drawing_advanced(target.raw, flags);
         }
-        Drawing {
-            _ctx: PhantomData,
-        }
+        Drawing { _ctx: PhantomData }
     }
 
     // --- Global state getters (available at any time) ---
@@ -288,19 +278,23 @@ impl Drawing<'_> {
         x_max: u32,
         y_max: u32,
     ) {
-        unsafe {
-            vita2d_sys::vita2d_set_region_clip(mode.to_raw(), x_min, y_min, x_max, y_max)
-        }
+        unsafe { vita2d_sys::vita2d_set_region_clip(mode.to_raw(), x_min, y_min, x_max, y_max) }
     }
 
     /// Enable scissor-test clipping.
-    pub fn enable_clipping(&self) {
+    fn enable_clipping(&self) {
         unsafe { vita2d_sys::vita2d_enable_clipping() }
     }
 
     /// Disable scissor-test clipping.
-    pub fn disable_clipping(&self) {
+    fn disable_clipping(&self) {
         unsafe { vita2d_sys::vita2d_disable_clipping() }
+    }
+
+    pub fn clipped(&self, f: impl FnOnce(&Self)) {
+        self.enable_clipping();
+        f(self);
+        self.disable_clipping();
     }
 
     /// Returns `true` if clipping is currently enabled.
@@ -317,9 +311,7 @@ impl Drawing<'_> {
     pub fn get_clip_rectangle(&self) -> (i32, i32, i32, i32) {
         let (mut x_min, mut y_min, mut x_max, mut y_max) = (0, 0, 0, 0);
         unsafe {
-            vita2d_sys::vita2d_get_clip_rectangle(
-                &mut x_min, &mut y_min, &mut x_max, &mut y_max,
-            );
+            vita2d_sys::vita2d_get_clip_rectangle(&mut x_min, &mut y_min, &mut x_max, &mut y_max);
         }
         (x_min, y_min, x_max, y_max)
     }
@@ -379,7 +371,7 @@ impl Drawing<'_> {
     /// primitives.
     pub fn draw_array(&self, mode: PrimitiveType, vertices: &[ColorVertex]) {
         unsafe {
-            vita2d_sys::vita2d_draw_array(                mode.to_raw(),                 vertices.as_ptr().cast(),                 vertices.len()            );
+            vita2d_sys::vita2d_draw_array(mode.to_raw(), vertices.as_ptr().cast(), vertices.len());
         }
     }
 
