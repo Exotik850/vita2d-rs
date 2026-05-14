@@ -9,15 +9,15 @@ use std::ffi::CString;
 use crate::color::Color;
 use crate::enums::FontLanguageCode;
 use crate::error::Vita2dError;
-use crate::Result;
+use crate::{Drawing, Result};
 
 /// Configuration for loading system PGF fonts.
 pub struct PgfConfig {
     /// The language code for this font configuration entry.
-    pub code: FontLanguageCode,
+    code: FontLanguageCode,
     /// Optional callback to determine if a character belongs to this font
     /// group.  `None` means "use the default group for this language".
-    pub in_font_group: Option<unsafe extern "C" fn(c: u32) -> i32>,
+    in_font_group: Option<unsafe extern "C" fn(c: u32) -> i32>,
 }
 
 /// A PGF font (PlayStation Vita built-in vector/bitmap font).
@@ -77,7 +77,7 @@ impl Pgf {
     ///
     /// The scale factor determines the size of the rendered text.  A scale
     /// of 1.0 uses the font's default size.
-    pub fn draw_text(&self, x: i32, y: i32, color: Color, scale: f32, text: &str) {
+    pub fn draw_text(&self, x: i32, y: i32, color: Color, scale: f32, text: &str, _draw: &Drawing) {
         let c_text = CString::new(text).expect("text contained null byte");
         unsafe {
             vita2d_sys::vita2d_pgf_draw_text(
@@ -88,7 +88,7 @@ impl Pgf {
 
     /// Draw text with custom line spacing.
     pub fn draw_text_ls(
-        &self, x: i32, y: i32, line_space: f32, color: Color, scale: f32, text: &str,
+        &self, x: i32, y: i32, line_space: f32, color: Color, scale: f32, text: &str, _draw: &Drawing,
     ) {
         let c_text = CString::new(text).expect("text contained null byte");
         unsafe {

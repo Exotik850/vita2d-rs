@@ -8,23 +8,18 @@
 use std::ffi::CString;
 use std::marker::PhantomData;
 
+use crate::Drawing;
+use crate::Result;
 use crate::color::Color;
 use crate::enums::TextureFilter;
 use crate::enums::TextureFormat;
 use crate::error::Vita2dError;
-use crate::Result;
 
 /// A 2D texture / render-target on the Vita GPU.
 pub struct Texture {
     pub(crate) raw: *mut vita2d_sys::vita2d_texture,
-    /// This texture must not outlive the vita2d context.  We achieve that by
-    /// keeping the `Vita2d` handle alive for the whole program (it is a
-    /// singleton in practice). The PhantomData records the invariant.
-    _not_send: PhantomData<*const ()>,
 }
 
-// vita2d_texture operations are thread-safe on the Vita (single-threaded
-// GXM context), but Send is safe here because only one thread draws.
 unsafe impl Send for Texture {}
 
 impl Texture {
@@ -38,7 +33,9 @@ impl Texture {
         if raw.is_null() {
             return Err(Vita2dError::TextureCreationFailed);
         }
-        Ok(Self { raw, _not_send: PhantomData })
+        Ok(Self {
+            raw,
+        })
     }
 
     /// Create an empty texture with a specific format.
@@ -49,7 +46,9 @@ impl Texture {
         if raw.is_null() {
             return Err(Vita2dError::TextureCreationFailed);
         }
-        Ok(Self { raw, _not_send: PhantomData })
+        Ok(Self {
+            raw,
+        })
     }
 
     /// Create an empty texture that is also a render target.
@@ -60,7 +59,9 @@ impl Texture {
         if raw.is_null() {
             return Err(Vita2dError::RenderTargetCreationFailed);
         }
-        Ok(Self { raw, _not_send: PhantomData })
+        Ok(Self {
+            raw,
+        })
     }
 
     /// Load a texture from a PNG file on disk.
@@ -70,7 +71,9 @@ impl Texture {
         if raw.is_null() {
             return Err(Vita2dError::TextureCreationFailed);
         }
-        Ok(Self { raw, _not_send: PhantomData })
+        Ok(Self {
+            raw,
+        })
     }
 
     /// Load a texture from a PNG in memory.
@@ -79,7 +82,9 @@ impl Texture {
         if raw.is_null() {
             return Err(Vita2dError::TextureCreationFailed);
         }
-        Ok(Self { raw, _not_send: PhantomData })
+        Ok(Self {
+            raw,
+        })
     }
 
     /// Load a texture from a JPEG file on disk.
@@ -89,7 +94,9 @@ impl Texture {
         if raw.is_null() {
             return Err(Vita2dError::TextureCreationFailed);
         }
-        Ok(Self { raw, _not_send: PhantomData })
+        Ok(Self {
+            raw,
+        })
     }
 
     /// Load a texture from a JPEG buffer.
@@ -103,7 +110,9 @@ impl Texture {
         if raw.is_null() {
             return Err(Vita2dError::TextureCreationFailed);
         }
-        Ok(Self { raw, _not_send: PhantomData })
+        Ok(Self {
+            raw,
+        })
     }
 
     /// Load a texture from a BMP file on disk.
@@ -113,7 +122,9 @@ impl Texture {
         if raw.is_null() {
             return Err(Vita2dError::TextureCreationFailed);
         }
-        Ok(Self { raw, _not_send: PhantomData })
+        Ok(Self {
+            raw,
+        })
     }
 
     /// Load a texture from a BMP buffer.
@@ -122,7 +133,9 @@ impl Texture {
         if raw.is_null() {
             return Err(Vita2dError::TextureCreationFailed);
         }
-        Ok(Self { raw, _not_send: PhantomData })
+        Ok(Self {
+            raw,
+        })
     }
 
     // ------------------------------------------------------------------
@@ -188,58 +201,68 @@ impl Texture {
         }
     }
 
-    // ------------------------------------------------------------------
-    // Drawing (delegated through the DrawContext)
-    // ------------------------------------------------------------------
-    // These are convenience methods that require a DrawContext to be active.
-    // The actual implementations are in lib.rs on the DrawContext struct.
-
     /// Draw this texture at `(x, y)`.
-    ///
-    /// # Panics
-    /// Panics if called outside of a [`Drawing`](crate::Drawing) scope.
-    pub fn draw(&self, x: f32, y: f32) {
+    pub fn draw(&self, x: f32, y: f32, _draw: &Drawing) {
         unsafe { vita2d_sys::vita2d_draw_texture(self.raw, x, y) }
     }
 
     /// Draw this texture tinted with `color`.
-    ///
-    /// # Panics
-    /// Panics if called outside of a [`Drawing`](crate::Drawing) scope.
-    pub fn draw_tint(&self, x: f32, y: f32, color: Color) {
+    pub fn draw_tint(&self, x: f32, y: f32, color: Color, _draw: &Drawing) {
         unsafe { vita2d_sys::vita2d_draw_texture_tint(self.raw, x, y, color.to_raw()) }
     }
 
     /// Draw this texture at `(x, y)`, rotated by `rad` radians.
-    pub fn draw_rotate(&self, x: f32, y: f32, rad: f32) {
+    pub fn draw_rotate(&self, x: f32, y: f32, rad: f32, _draw: &Drawing) {
         unsafe { vita2d_sys::vita2d_draw_texture_rotate(self.raw, x, y, rad) }
     }
 
     /// Draw this texture at `(x, y)`, rotated by `rad` radians around a
     /// hotspot `(center_x, center_y)` in local texture space.
-    pub fn draw_rotate_hotspot(&self, x: f32, y: f32, rad: f32, center_x: f32, center_y: f32) {
+    pub fn draw_rotate_hotspot(
+        &self,
+        x: f32,
+        y: f32,
+        rad: f32,
+        center_x: f32,
+        center_y: f32,
+        _draw: &Drawing,
+    ) {
         unsafe {
             vita2d_sys::vita2d_draw_texture_rotate_hotspot(self.raw, x, y, rad, center_x, center_y)
         }
     }
 
     /// Draw scaled by `(x_scale, y_scale)` at `(x, y)`.
-    pub fn draw_scale(&self, x: f32, y: f32, x_scale: f32, y_scale: f32) {
+    pub fn draw_scale(&self, x: f32, y: f32, x_scale: f32, y_scale: f32, _draw: &Drawing) {
         unsafe { vita2d_sys::vita2d_draw_texture_scale(self.raw, x, y, x_scale, y_scale) }
     }
 
     /// Draw a sub-region of the texture.
-    pub fn draw_part(&self, x: f32, y: f32, tex_x: f32, tex_y: f32, tex_w: f32, tex_h: f32) {
-        unsafe {
-            vita2d_sys::vita2d_draw_texture_part(self.raw, x, y, tex_x, tex_y, tex_w, tex_h)
-        }
+    pub fn draw_part(
+        &self,
+        x: f32,
+        y: f32,
+        tex_x: f32,
+        tex_y: f32,
+        tex_w: f32,
+        tex_h: f32,
+        _draw: &Drawing,
+    ) {
+        unsafe { vita2d_sys::vita2d_draw_texture_part(self.raw, x, y, tex_x, tex_y, tex_w, tex_h) }
     }
 
     /// Draw a sub-region scaled.
     pub fn draw_part_scale(
-        &self, x: f32, y: f32,
-        tex_x: f32, tex_y: f32, tex_w: f32, tex_h: f32,
-        x_scale: f32, y_scale: f32,
+        &self,
+        x: f32,
+        y: f32,
+        tex_x: f32,
+        tex_y: f32,
+        tex_w: f32,
+        tex_h: f32,
+        x_scale: f32,
+        y_scale: f32,
+        _draw: &Drawing,
     ) {
         unsafe {
             vita2d_sys::vita2d_draw_texture_part_scale(
@@ -250,8 +273,15 @@ impl Texture {
 
     /// Draw with scale, rotation and hotspot.
     pub fn draw_scale_rotate_hotspot(
-        &self, x: f32, y: f32, x_scale: f32, y_scale: f32, rad: f32,
-        center_x: f32, center_y: f32,
+        &self,
+        x: f32,
+        y: f32,
+        x_scale: f32,
+        y_scale: f32,
+        rad: f32,
+        center_x: f32,
+        center_y: f32,
+        _draw: &Drawing,
     ) {
         unsafe {
             vita2d_sys::vita2d_draw_texture_scale_rotate_hotspot(
@@ -261,19 +291,33 @@ impl Texture {
     }
 
     /// Draw with scale and rotation.
-    pub fn draw_scale_rotate(&self, x: f32, y: f32, x_scale: f32, y_scale: f32, rad: f32) {
+    pub fn draw_scale_rotate(
+        &self,
+        x: f32,
+        y: f32,
+        x_scale: f32,
+        y_scale: f32,
+        rad: f32,
+        _draw: &Drawing,
+    ) {
         unsafe {
-            vita2d_sys::vita2d_draw_texture_scale_rotate(
-                self.raw, x, y, x_scale, y_scale, rad,
-            )
+            vita2d_sys::vita2d_draw_texture_scale_rotate(self.raw, x, y, x_scale, y_scale, rad)
         }
     }
 
     /// Draw a sub-region with scale and rotation.
     pub fn draw_part_scale_rotate(
-        &self, x: f32, y: f32,
-        tex_x: f32, tex_y: f32, tex_w: f32, tex_h: f32,
-        x_scale: f32, y_scale: f32, rad: f32,
+        &self,
+        x: f32,
+        y: f32,
+        tex_x: f32,
+        tex_y: f32,
+        tex_w: f32,
+        tex_h: f32,
+        x_scale: f32,
+        y_scale: f32,
+        rad: f32,
+        _draw: &Drawing,
     ) {
         unsafe {
             vita2d_sys::vita2d_draw_texture_part_scale_rotate(
@@ -284,81 +328,185 @@ impl Texture {
 
     // --- tinted variants ---
 
-    pub fn draw_tint_rotate(&self, x: f32, y: f32, rad: f32, color: Color) {
+    pub fn draw_tint_rotate(&self, x: f32, y: f32, rad: f32, color: Color, _draw: &Drawing) {
         unsafe { vita2d_sys::vita2d_draw_texture_tint_rotate(self.raw, x, y, rad, color.to_raw()) }
     }
 
     pub fn draw_tint_rotate_hotspot(
-        &self, x: f32, y: f32, rad: f32, center_x: f32, center_y: f32, color: Color,
+        &self,
+        x: f32,
+        y: f32,
+        rad: f32,
+        center_x: f32,
+        center_y: f32,
+        color: Color,
+        _draw: &Drawing,
     ) {
         unsafe {
             vita2d_sys::vita2d_draw_texture_tint_rotate_hotspot(
-                self.raw, x, y, rad, center_x, center_y, color.to_raw(),
+                self.raw,
+                x,
+                y,
+                rad,
+                center_x,
+                center_y,
+                color.to_raw(),
             )
         }
     }
 
-    pub fn draw_tint_scale(&self, x: f32, y: f32, x_scale: f32, y_scale: f32, color: Color) {
+    pub fn draw_tint_scale(
+        &self,
+        x: f32,
+        y: f32,
+        x_scale: f32,
+        y_scale: f32,
+        color: Color,
+        _draw: &Drawing,
+    ) {
         unsafe {
             vita2d_sys::vita2d_draw_texture_tint_scale(
-                self.raw, x, y, x_scale, y_scale, color.to_raw(),
+                self.raw,
+                x,
+                y,
+                x_scale,
+                y_scale,
+                color.to_raw(),
             )
         }
     }
 
     pub fn draw_tint_part(
-        &self, x: f32, y: f32,
-        tex_x: f32, tex_y: f32, tex_w: f32, tex_h: f32,
+        &self,
+        x: f32,
+        y: f32,
+        tex_x: f32,
+        tex_y: f32,
+        tex_w: f32,
+        tex_h: f32,
         color: Color,
+        _draw: &Drawing,
     ) {
         unsafe {
             vita2d_sys::vita2d_draw_texture_tint_part(
-                self.raw, x, y, tex_x, tex_y, tex_w, tex_h, color.to_raw(),
+                self.raw,
+                x,
+                y,
+                tex_x,
+                tex_y,
+                tex_w,
+                tex_h,
+                color.to_raw(),
             )
         }
     }
 
     pub fn draw_tint_part_scale(
-        &self, x: f32, y: f32,
-        tex_x: f32, tex_y: f32, tex_w: f32, tex_h: f32,
-        x_scale: f32, y_scale: f32, color: Color,
+        &self,
+        x: f32,
+        y: f32,
+        tex_x: f32,
+        tex_y: f32,
+        tex_w: f32,
+        tex_h: f32,
+        x_scale: f32,
+        y_scale: f32,
+        color: Color,
+        _draw: &Drawing,
     ) {
         unsafe {
             vita2d_sys::vita2d_draw_texture_tint_part_scale(
-                self.raw, x, y, tex_x, tex_y, tex_w, tex_h, x_scale, y_scale, color.to_raw(),
+                self.raw,
+                x,
+                y,
+                tex_x,
+                tex_y,
+                tex_w,
+                tex_h,
+                x_scale,
+                y_scale,
+                color.to_raw(),
             )
         }
     }
 
     pub fn draw_tint_scale_rotate_hotspot(
-        &self, x: f32, y: f32, x_scale: f32, y_scale: f32, rad: f32,
-        center_x: f32, center_y: f32, color: Color,
+        &self,
+        x: f32,
+        y: f32,
+        x_scale: f32,
+        y_scale: f32,
+        rad: f32,
+        center_x: f32,
+        center_y: f32,
+        color: Color,
+        _draw: &Drawing,
     ) {
         unsafe {
             vita2d_sys::vita2d_draw_texture_tint_scale_rotate_hotspot(
-                self.raw, x, y, x_scale, y_scale, rad, center_x, center_y, color.to_raw(),
+                self.raw,
+                x,
+                y,
+                x_scale,
+                y_scale,
+                rad,
+                center_x,
+                center_y,
+                color.to_raw(),
             )
         }
     }
 
     pub fn draw_tint_scale_rotate(
-        &self, x: f32, y: f32, x_scale: f32, y_scale: f32, rad: f32, color: Color,
+        &self,
+        x: f32,
+        y: f32,
+        x_scale: f32,
+        y_scale: f32,
+        rad: f32,
+        color: Color,
+        _draw: &Drawing,
     ) {
         unsafe {
             vita2d_sys::vita2d_draw_texture_tint_scale_rotate(
-                self.raw, x, y, x_scale, y_scale, rad, color.to_raw(),
+                self.raw,
+                x,
+                y,
+                x_scale,
+                y_scale,
+                rad,
+                color.to_raw(),
             )
         }
     }
 
     pub fn draw_part_tint_scale_rotate(
-        &self, x: f32, y: f32,
-        tex_x: f32, tex_y: f32, tex_w: f32, tex_h: f32,
-        x_scale: f32, y_scale: f32, rad: f32, color: Color,
+        &self,
+        x: f32,
+        y: f32,
+        tex_x: f32,
+        tex_y: f32,
+        tex_w: f32,
+        tex_h: f32,
+        x_scale: f32,
+        y_scale: f32,
+        rad: f32,
+        color: Color,
+        _draw: &Drawing,
     ) {
         unsafe {
             vita2d_sys::vita2d_draw_texture_part_tint_scale_rotate(
-                self.raw, x, y, tex_x, tex_y, tex_w, tex_h, x_scale, y_scale, rad, color.to_raw(),
+                self.raw,
+                x,
+                y,
+                tex_x,
+                tex_y,
+                tex_w,
+                tex_h,
+                x_scale,
+                y_scale,
+                rad,
+                color.to_raw(),
             )
         }
     }

@@ -8,7 +8,7 @@ use std::ffi::CString;
 
 use crate::color::Color;
 use crate::error::Vita2dError;
-use crate::Result;
+use crate::{Drawing, Result};
 
 /// A bitmap font (AngelCode / BMFont format).
 pub struct Font {
@@ -40,7 +40,7 @@ impl Font {
     }
 
     /// Draw text at `(x, y)` with the given color and size (in pixels).
-    pub fn draw_text(&self, x: i32, y: i32, color: Color, size: u32, text: &str) {
+    pub fn draw_text(&self, x: i32, y: i32, color: Color, size: u32, text: &str, _draw: &Drawing) {
         let c_text = CString::new(text).expect("text contained null byte");
         unsafe {
             vita2d_sys::vita2d_font_draw_text(
@@ -51,7 +51,7 @@ impl Font {
 
     /// Draw text with custom line spacing.
     pub fn draw_text_ls(
-        &self, x: i32, y: i32, line_space: f32, color: Color, size: u32, text: &str,
+        &self, x: i32, y: i32, line_space: f32, color: Color, size: u32, text: &str, _draw: &Drawing,
     ) {
         let c_text = CString::new(text).expect("text contained null byte");
         unsafe {

@@ -64,13 +64,14 @@ fn main() {
             // --- Font drawing ---
 
             if let Some(ref font) = pgf_font {
-                font.draw_text(20, 440, Color::WHITE, 1.0, "Hello from vita2d-rs!");
+                font.draw_text(20, 440, Color::WHITE, 1.0, "Hello from vita2d-rs!", &draw);
                 font.draw_text(
                     20,
                     470,
                     Color::rgba(255, 200, 64, 255),
                     1.0,
                     "PGF built-in system font",
+                    &draw
                 );
             }
 
@@ -83,6 +84,7 @@ fn main() {
                     Color::rgba(180, 180, 180, 255),
                     0.8,
                     &format!("Pool free: {} bytes", free_space),
+                    &draw
                 );
             }
         }
