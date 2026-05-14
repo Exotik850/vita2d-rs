@@ -25,8 +25,6 @@ pub struct Pgf {
     pub(crate) raw: *mut vita2d_sys::vita2d_pgf,
 }
 
-unsafe impl Send for Pgf {}
-
 impl Pgf {
     /// Load the default system PGF font (Latin script).
     pub fn load_default() -> Result<Self> {

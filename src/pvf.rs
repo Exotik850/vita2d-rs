@@ -25,8 +25,6 @@ pub struct Pvf {
     pub(crate) raw: *mut vita2d_sys::vita2d_pvf,
 }
 
-unsafe impl Send for Pvf {}
-
 impl Pvf {
     /// Load the default system PVF font (Latin script).
     pub fn load_default() -> Result<Self> {

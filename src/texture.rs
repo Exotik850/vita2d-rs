@@ -20,8 +20,6 @@ pub struct Texture {
     pub(crate) raw: *mut vita2d_sys::vita2d_texture,
 }
 
-unsafe impl Send for Texture {}
-
 impl Texture {
     // ------------------------------------------------------------------
     // Constructors
@@ -156,7 +154,7 @@ impl Texture {
 
     pub fn format(&self) -> TextureFormat {
         let raw = unsafe { vita2d_sys::vita2d_texture_get_format(self.raw) };
-        TextureFormat::from_raw(raw).expect("unknown texture format from vita2d")
+        TextureFormat::from_raw(raw).expect("unknown texture format from vita2d") // Hard crash here, something went very wrong 
     }
 
     /// Get a pointer to the raw pixel data.  You can write directly to this

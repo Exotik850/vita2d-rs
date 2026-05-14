@@ -15,8 +15,6 @@ pub struct Font {
     pub(crate) raw: *mut vita2d_sys::vita2d_font,
 }
 
-unsafe impl Send for Font {}
-
 impl Font {
     /// Load a font from a `.fnt` file on disk.
     pub fn load_file(path: &str) -> Result<Self> {
