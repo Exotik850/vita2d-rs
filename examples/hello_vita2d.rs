@@ -1,20 +1,8 @@
 //! A basic example showcasing the vita2d-rs safe wrapper API.
 //!
-//! This example demonstrates:
-//!
-//! * Initialising vita2d with vsync
-//! * Loading textures from PNG files
-//! * Drawing filled primitives (rectangles, circles, lines, pixels)
-//! * Drawing textures with transforms (rotate, scale, tint, sub-region)
-//! * Using clipping rectangles
-//! * Using additive blending
-//! * Loading and drawing system PGF fonts
-//! * Render-to-texture
-//! * Pool memory queries
-//!
 //! Build with:
 //! ```sh
-//! cargo build --example hello_vita2d --target armv7-sony-vita-newlibeabihf
+//! cargo vita build vpk -- --release --example hello_vita2d
 //! ```
 
 use vita2d_rs::prelude::*;
