@@ -342,9 +342,19 @@ impl Drawing<'_> {
         unsafe { vita2d_sys::vita2d_draw_pixel(x, y, color.to_raw()) }
     }
 
+    #[cfg(feature = "glam")]
+    pub fn draw_pixel_vec(&self, pos: glam::Vec2, color: Color) {
+        self.draw_pixel(pos.x, pos.y, color);
+    }
+
     /// Draw a line from `(x0, y0)` to `(x1, y1)`.
     pub fn draw_line(&self, x0: f32, y0: f32, x1: f32, y1: f32, color: Color) {
         unsafe { vita2d_sys::vita2d_draw_line(x0, y0, x1, y1, color.to_raw()) }
+    }
+
+    #[cfg(feature = "glam")]
+    pub fn draw_line_vec(&self, start: glam::Vec2, end: glam::Vec2, color: Color) {
+        self.draw_line(start.x, start.y, end.x, end.y, color);
     }
 
     /// Draw a filled rectangle with the given top-left corner and
@@ -353,9 +363,19 @@ impl Drawing<'_> {
         unsafe { vita2d_sys::vita2d_draw_rectangle(x, y, w, h, color.to_raw()) }
     }
 
+    #[cfg(feature = "glam")]
+    pub fn draw_rectangle_vec(&self, pos: glam::Vec2, size: glam::Vec2, color: Color) {
+        self.draw_rectangle(pos.x, pos.y, size.x, size.y, color);
+    }
+
     /// Draw a filled circle.
     pub fn draw_fill_circle(&self, x: f32, y: f32, radius: f32, color: Color) {
         unsafe { vita2d_sys::vita2d_draw_fill_circle(x, y, radius, color.to_raw()) }
+    }
+
+    #[cfg(feature = "glam")]
+    pub fn draw_fill_circle_vec(&self, center: glam::Vec2, radius: f32, color: Color) {
+        self.draw_fill_circle(center.x, center.y, radius, color);
     }
 
     /// Draw an array of [`ColorVertex`] vertices using the given primitive
@@ -363,11 +383,7 @@ impl Drawing<'_> {
     /// primitives.
     pub fn draw_array(&self, mode: PrimitiveType, vertices: &[ColorVertex]) {
         unsafe {
-            vita2d_sys::vita2d_draw_array(
-                mode.to_raw(),
-                vertices.as_ptr().cast(),
-                vertices.len(),
-            );
+            vita2d_sys::vita2d_draw_array(                mode.to_raw(),                 vertices.as_ptr().cast(),                 vertices.len()            );
         }
     }
 
