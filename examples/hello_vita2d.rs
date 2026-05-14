@@ -9,7 +9,7 @@ use vita2d_rs::prelude::*;
 
 fn main() {
     // 1. Initialise the library
-    let vita = Vita2d::init();
+    let vita = Vita2d::init().expect("failed to init vita2d");
     // Enable V-Sync to avoid screen tearing.
     vita.set_vsync(true);
     println!("vita2d initialised successfully");

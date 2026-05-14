@@ -41,8 +41,10 @@ mod pvf;
 mod text;
 pub mod texture;
 
+use std::cell::Cell;
 use std::ffi::c_void;
 use std::marker::PhantomData;
+use std::rc::Rc;
 
 pub use color::Color;
 pub use font::Font;
@@ -81,35 +83,48 @@ pub mod prelude {
 /// After initialisation, call [`Vita2d::start_drawing`] at the top of each
 /// frame to obtain a [`Drawing`] guard.  All drawing calls go through that
 /// guard.
+///
+/// `Vita2d` is `!Send` and `!Sync` — the Vita GPU context is inherently
+/// single-threaded.
 pub struct Vita2d {
-    _not_send: PhantomData<*const ()>,
+    _not_send_sync: Rc<()>,
 }
 
 impl Vita2d {
     /// Initialise vita2d with default settings.
     ///
     /// Returns an error if the low-level `vita2d_init` call fails.
-    pub fn init() -> Self {
-        unsafe { vita2d_sys::vita2d_init() };
-        Vita2d {
-            _not_send: PhantomData,
+    pub fn init() -> Result<Self> {
+        let ret = unsafe { vita2d_sys::vita2d_init() };
+        // The C code always returns 1, but check just in case.
+        if ret != 1 {
+            return Err(Vita2dError::InitFailed(ret));
         }
+        Ok(Vita2d {
+            _not_send_sync: Rc::new(()),
+        })
     }
 
     /// Initialise with a custom temporary pool size (in bytes).
-    pub fn init_advanced(pool_size: u32) -> Self {
-        unsafe { vita2d_sys::vita2d_init_advanced(pool_size) };
-        Vita2d {
-            _not_send: PhantomData,
+    pub fn init_advanced(pool_size: u32) -> Result<Self> {
+        let ret = unsafe { vita2d_sys::vita2d_init_advanced(pool_size) };
+        if ret != 1 {
+            return Err(Vita2dError::InitFailed(ret));
         }
+        Ok(Vita2d {
+            _not_send_sync: Rc::new(()),
+        })
     }
 
     /// Initialise with a custom pool size and MSAA mode.
-    pub fn init_advanced_msaa(pool_size: u32, msaa: MultisampleMode) -> Self {
-        unsafe { vita2d_sys::vita2d_init_advanced_with_msaa(pool_size, msaa.to_raw()) };
-        Vita2d {
-            _not_send: PhantomData,
+    pub fn init_advanced_msaa(pool_size: u32, msaa: MultisampleMode) -> Result<Self> {
+        let ret = unsafe { vita2d_sys::vita2d_init_advanced_with_msaa(pool_size, msaa.to_raw()) };
+        if ret != 1 {
+            return Err(Vita2dError::InitFailed(ret));
         }
+        Ok(Vita2d {
+            _not_send_sync: Rc::new(()),
+        })
     }
 
     /// Enable or disable V-Sync (vertical blank synchronisation).
@@ -145,7 +160,10 @@ impl Vita2d {
     /// drop of the returned guard.
     pub fn start_drawing(&self) -> Drawing<'_> {
         unsafe { vita2d_sys::vita2d_start_drawing() };
-        Drawing { _ctx: PhantomData }
+        Drawing {
+            _ctx: PhantomData,
+            clip_depth: Cell::new(0),
+        }
     }
 
     /// Begin drawing to a render-target texture.
@@ -156,7 +174,10 @@ impl Vita2d {
         unsafe {
             vita2d_sys::vita2d_start_drawing_advanced(target.raw, flags);
         }
-        Drawing { _ctx: PhantomData }
+        Drawing {
+            _ctx: PhantomData,
+            clip_depth: Cell::new(0),
+        }
     }
 
     // --- Global state getters (available at any time) ---
@@ -254,6 +275,7 @@ impl Drop for Vita2d {
 /// the context from being dropped while drawing is in progress.
 pub struct Drawing<'a> {
     _ctx: PhantomData<&'a Vita2d>,
+    clip_depth: Cell<u32>,
 }
 
 impl Drawing<'_> {
@@ -293,10 +315,34 @@ impl Drawing<'_> {
         unsafe { vita2d_sys::vita2d_disable_clipping() }
     }
 
+    /// Run a closure with clipping enabled, restoring the previous state.
+    ///
+    /// Handles nesting correctly — if clipping was already enabled when
+    /// `clipped` is called, it stays enabled after the closure returns.
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// draw.clipped(|draw| {
+    ///     draw.set_clip_rectangle(0, 0, 100, 100);
+    ///     // everything drawn here is clipped
+    /// });
+    /// ```
     pub fn clipped(&self, f: impl FnOnce(&Self)) {
-        self.enable_clipping();
+        let was_enabled = self.is_clipping_enabled();
+        if !was_enabled {
+            self.enable_clipping();
+        }
+        self.clip_depth.update(|d| d + 1);
         f(self);
-        self.disable_clipping();
+        self.clip_depth.update(|d| d - 1);
+        if !was_enabled {
+            self.disable_clipping();
+        }
+    }
+
+    pub fn clip_depth(&self) -> u32 {
+        self.clip_depth.get()
     }
 
     /// Returns `true` if clipping is currently enabled.
