@@ -38,6 +38,7 @@ pub mod error;
 mod font;
 mod pgf;
 mod pvf;
+mod text;
 pub mod texture;
 
 use std::ffi::c_void;
@@ -63,6 +64,7 @@ pub mod prelude {
     pub use crate::font::Font;
     pub use crate::pgf::Pgf;
     pub use crate::pvf::Pvf;
+    pub use crate::text::VitaFont;
     pub use crate::texture::Texture;
     pub use crate::{Drawing, Result, Vita2d};
 }
