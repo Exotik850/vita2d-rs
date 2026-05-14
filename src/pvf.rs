@@ -14,10 +14,32 @@ use crate::{Drawing, Result};
 /// Configuration for loading system PVF fonts.
 pub struct PvfConfig {
     /// The language code for this font configuration entry.
-    code: PvfLanguageCode,
+    pub code: PvfLanguageCode,
     /// Optional callback to determine if a character belongs to this font
     /// group.  `None` means "use the default group for this language".
-    in_font_group: Option<unsafe extern "C" fn(c: u32) -> i32>,
+    pub in_font_group: Option<unsafe extern "C" fn(c: u32) -> i32>,
+}
+
+impl PvfConfig {
+    /// Create a new config for a given language code with no custom
+    /// font-group filter (uses the system default).
+    pub fn new(code: PvfLanguageCode) -> Self {
+        PvfConfig {
+            code,
+            in_font_group: None,
+        }
+    }
+
+    /// Create a config with a custom font-group callback.
+    pub fn with_font_group(
+        code: PvfLanguageCode,
+        in_font_group: unsafe extern "C" fn(c: u32) -> i32,
+    ) -> Self {
+        PvfConfig {
+            code,
+            in_font_group: Some(in_font_group),
+        }
+    }
 }
 
 /// A PVF font (PlayStation Vita built-in vector font).
