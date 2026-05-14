@@ -89,32 +89,28 @@ impl Vita2d {
     /// Initialise vita2d with default settings.
     ///
     /// Returns an error if the low-level `vita2d_init` call fails.
-    pub fn init() -> Result<Self> {
-        let ret = unsafe { vita2d_sys::vita2d_init() };
-        if ret != 0 {
-            return Err(Vita2dError::InitFailed(ret));
+    pub fn init() -> Self {
+        unsafe { vita2d_sys::vita2d_init() };
+        Vita2d {
+_not_send: PhantomData,
         }
-        Ok(Vita2d { _not_send: PhantomData })
     }
 
     /// Initialise with a custom temporary pool size (in bytes).
-    pub fn init_advanced(pool_size: u32) -> Result<Self> {
-        let ret = unsafe { vita2d_sys::vita2d_init_advanced(pool_size) };
-        if ret != 0 {
-            return Err(Vita2dError::InitFailed(ret));
+    pub fn init_advanced(pool_size: u32) -> Self {
+        unsafe { vita2d_sys::vita2d_init_advanced(pool_size) };
+        Vita2d {
+_not_send: PhantomData,
         }
-        Ok(Vita2d { _not_send: PhantomData })
     }
 
     /// Initialise with a custom pool size and MSAA mode.
-    pub fn init_advanced_msaa(pool_size: u32, msaa: MultisampleMode) -> Result<Self> {
-        let ret =
-            unsafe { vita2d_sys::vita2d_init_advanced_with_msaa(pool_size, msaa.to_raw()) };
-        if ret != 0 {
-            return Err(Vita2dError::InitFailed(ret));
+    pub fn init_advanced_msaa(pool_size: u32, msaa: MultisampleMode) -> Self {
+                    unsafe { vita2d_sys::vita2d_init_advanced_with_msaa(pool_size, msaa.to_raw()) };
+        Vita2d {
+            _not_send: PhantomData,
         }
-        Ok(Vita2d { _not_send: PhantomData })
-    }
+            }
 
     /// Enable or disable V-Sync (vertical blank synchronisation).
     pub fn set_vsync(&self, vsync: bool) {
